@@ -1,0 +1,70 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Cadastrar Produto</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+</head>
+<body class="container py-4">
+    <h2>Cadastrar Novo Produto</h2>
+
+    <form method="post">
+        <div class="mb-3">
+            <label>Código:</label>
+            <input type="text" name="codigo" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label>Nome:</label>
+            <input type="text" name="nome" class="form-control" required>
+        </div>
+		
+		<div class="mb-3">
+            <label>Categoria:</label>
+            <select name="categoria" class="form-select" required>			
+            <option value="Açúcares e Doces">Açúcares e Doces</option>
+            <option value="Bebidas">Bebidas</option>
+            <option value="Bebidas Quentes">Bebidas Quentes</option>
+            <option value="Carnes">Carnes</option>
+            <option value="Carvão e Churrasco">Carvão e Churrasco</option>
+            <option value="Diversos">Diversos</option>
+            <option value="Farinhas e Grãos">Farinhas e Grãos</option>
+            <option value="Frios e Embutidos">Frios e Embutidos</option>
+            <option value="Grãos e Cereais">Grãos e Cereais</option>
+            <option value="Higiene Pessoal">Higiene Pessoal</option>
+            <option value="Hortifruti">Hortifruti</option>
+            <option value="Laticínios">Laticínios</option>
+            <option value="Limpeza Doméstica">Limpeza Doméstica</option>
+            <option value="Massas">Massas</option>
+            <option value="Óleos e Condimentos">Óleos e Condimentos</option>
+            <option value="Padaria">Padaria</option>
+            <option value="Papelaria e Utilidades">Papelaria e Utilidades</option>
+            <option value="Sorvetes e Sobremesas">Sorvetes e Sobremesas</option>
+            <option value="Temperos e Condimentos">Temperos e Condimentos</option>
+            <option value="Pescados">Pescados</option>
+            </select>
+        </div>
+		
+        <div class="mb-3">
+            <label>Preço de Custo:</label>
+            <input type="number" name="preco_custo" step="0.01" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label>Preço de Venda:</label>
+            <input type="number" name="preco_venda" step="0.01" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label>Estoque:</label>
+            <input type="number" name="estoque" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label>Unidade:</label>
+            <input type="text" name="unidade" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label>URL da Imagem:</label>
+            <input type="text" name="imagem_url" class="form-control">
+        </div>
+        <button type="submit" class="btn btn-success">Salvar</button>
+        <a href="/admin_produtos" class="btn btn-secondary">Cancelar</a>
+    </form>
+</body>
+</html>

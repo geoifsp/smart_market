@@ -1,0 +1,35 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Histórico de Vendas</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+</head>
+<body class="container py-4">
+    <h2>Histórico de Vendas - {{ produto.nome }}</h2>
+
+    <a href="/admin_produtos" class="btn btn-secondary mb-3">Voltar</a>
+
+    <table class="table table-bordered">
+        <thead class="table-light">
+            <tr>
+                <th>Venda</th>
+                <th>Data</th>
+                <th>Quantidade</th>
+                <th>Preço Unitário</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in historico %}
+            <tr>
+                <td>#{{ item.venda_id }}</td>
+                <td>{{ item.data.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>{{ item.quantidade }}</td>
+                <td>R$ {{ item.preco_unitario }}</td>
+                <td>R$ {{ item.quantidade * item.preco_unitario }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

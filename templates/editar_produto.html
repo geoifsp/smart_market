@@ -1,0 +1,66 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Editar Produto</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+</head>
+<body class="container py-4">
+    <h2>Editar Produto</h2>
+
+    <form method="post">
+        <div class="mb-3">
+            <label>Nome:</label>
+            <input type="text" name="nome" class="form-control" value="{{ produto.nome }}" required>
+        </div>
+		
+		<div class="mb-3">
+            <label>Categoria:</label>
+            <select name="categoria" class="form-select" required>
+            <option value="Açúcares e Doces" {% if produto.categoria == 'Açúcares e Doces' %}selected{% endif %}>Açúcares e Doces</option>
+            <option value="Bebidas" {% if produto.categoria == 'Bebidas' %}selected{% endif %}>Bebidas</option>
+            <option value="Bebidas Quentes" {% if produto.categoria == 'Bebidas Quentes' %}selected{% endif %}>Bebidas Quentes</option>
+            <option value="Carnes" {% if produto.categoria == 'Carnes' %}selected{% endif %}>Carnes</option>
+            <option value="Carvão e Churrasco" {% if produto.categoria == 'Carvão e Churrasco' %}selected{% endif %}>Carvão e Churrasco</option>
+            <option value="Diversos" {% if produto.categoria == 'Diversos' %}selected{% endif %}>Diversos</option>
+            <option value="Farinhas e Grãos" {% if produto.categoria == 'Farinhas e Grãos' %}selected{% endif %}>Farinhas e Grãos</option>
+            <option value="Frios e Embutidos" {% if produto.categoria == 'Frios e Embutidos' %}selected{% endif %}>Frios e Embutidos</option>
+            <option value="Grãos e Cereais" {% if produto.categoria == 'Grãos e Cereais' %}selected{% endif %}>Grãos e Cereais</option>
+            <option value="Higiene Pessoal" {% if produto.categoria == 'Higiene Pessoal' %}selected{% endif %}>Higiene Pessoal</option>
+            <option value="Hortifruti" {% if produto.categoria == 'Hortifruti' %}selected{% endif %}>Hortifruti</option>
+            <option value="Laticínios" {% if produto.categoria == 'Laticínios' %}selected{% endif %}>Laticínios</option>
+            <option value="Limpeza Doméstica" {% if produto.categoria == 'Limpeza Doméstica' %}selected{% endif %}>Limpeza Doméstica</option>
+            <option value="Massas" {% if produto.categoria == 'Massas' %}selected{% endif %}>Massas</option>
+            <option value="Óleos e Condimentos" {% if produto.categoria == 'Óleos e Condimentos' %}selected{% endif %}>Óleos e Condimentos</option>
+            <option value="Padaria" {% if produto.categoria == 'Padaria' %}selected{% endif %}>Padaria</option>
+            <option value="Papelaria e Utilidades" {% if produto.categoria == 'Papelaria e Utilidades' %}selected{% endif %}>Papelaria e Utilidades</option>
+            <option value="Sorvetes e Sobremesas" {% if produto.categoria == 'Sorvetes e Sobremesas' %}selected{% endif %}>Sorvetes e Sobremesas</option>
+            <option value="Temperos e Condimentos" {% if produto.categoria == 'Temperos e Condimentos' %}selected{% endif %}>Temperos e Condimentos</option>
+            <option value="Pescados" {% if produto.categoria == 'Pescados' %}selected{% endif %}>Pescados</option>
+            </select>
+        </div>
+		
+        <div class="mb-3">
+            <label>Preço de Custo:</label>
+            <input type="number" step="0.01" name="preco_custo" class="form-control" value="{{ produto.preco_custo }}" required>
+        </div>
+        <div class="mb-3">
+            <label>Preço de Venda:</label>
+            <input type="number" step="0.01" name="preco_venda" class="form-control" value="{{ produto.preco_venda }}" required>
+        </div>
+        <div class="mb-3">
+            <label>Estoque:</label>
+            <input type="number" name="estoque" class="form-control" value="{{ produto.estoque }}" required>
+        </div>
+        <div class="mb-3">
+            <label>Unidade:</label>
+            <input type="text" name="unidade" class="form-control" value="{{ produto.unidade }}" required>
+        </div>
+        <div class="mb-3">
+            <label>URL da Imagem:</label>
+            <input type="text" name="imagem_url" class="form-control" value="{{ produto.imagem_url }}">
+        </div>
+        <button type="submit" class="btn btn-success">Salvar Alterações</button>
+        <a href="/admin_produtos" class="btn btn-secondary">Cancelar</a>
+    </form>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Nova Venda - Carrinho de Venda</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+
+    <style>
+        body { background-color: #f7f9fb; }
+        .produto-imagem { width: 200px; height: 150px; object-fit: contain; }
+        .tabela-carrinho img { width: 200px; height: 150px; object-fit: cover; border-radius: 8px; }
+        .total-geral { font-size: 1.5rem; font-weight: bold; color: #2c3e50; }
+    </style>
+
+    <script>
+        let carrinho = [];
+
+        function adicionarProduto() {
+            const select = document.getElementById("produto");
+            const codigo = select.value;
+            const nome = select.options[select.selectedIndex].text.split(" - R$")[0].trim();
+            const preco = parseFloat(select.options[select.selectedIndex].text.split("R$")[1]);
+            const imagem = select.options[select.selectedIndex].getAttribute("data-img");
+            const estoque = parseInt(select.options[select.selectedIndex].getAttribute("data-estoque"));
+            const qtdInput = document.getElementById("quantidade");
+            const quantidade = parseInt(qtdInput.value);
+
+            if (quantidade <= 0) return alert("A quantidade deve ser maior que zero.");
+            if (quantidade > estoque) return alert(`Estoque insuficiente! Disponível: ${estoque}`);
+
+            const existente = carrinho.find(item => item.codigo === codigo);
+            if (existente) existente.quantidade += quantidade;
+            else carrinho.push({ codigo, nome, preco, quantidade, imagem });
+
+            qtdInput.value = 1;
+            atualizarCarrinho();
+        }
+
+        function atualizarCarrinho() {
+            const tabela = document.getElementById("tabela-carrinho");
+            tabela.innerHTML = "";
+            let total = 0;
+            carrinho.forEach((item, index) => {
+                const subtotal = item.preco * item.quantidade;
+                total += subtotal;
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td><img src="${item.imagem}" alt="${item.nome}" /></td>
+                    <td>${item.nome}</td>
+                    <td>R$ ${item.preco.toFixed(2)}</td>
+                    <td><input type="number" min="1" value="${item.quantidade}" class="form-control form-control-sm" onchange="alterarQuantidade(${index}, this.value)"></td>
+                    <td>R$ ${(item.preco * item.quantidade).toFixed(2)}</td>
+                    <td><button type="button" class="btn btn-danger btn-sm" onclick="removerItem(${index})">Remover</button></td>`;
+                tabela.appendChild(row);
+            });
+            document.getElementById("total").innerText = total.toFixed(2);
+            atualizarPagamento(total);
+        }
+
+        function alterarQuantidade(index, novaQtd) {
+            novaQtd = parseInt(novaQtd);
+            if (novaQtd <= 0) return alert("Quantidade inválida.");
+            carrinho[index].quantidade = novaQtd;
+            atualizarCarrinho();
+        }
+
+        function removerItem(index) {
+            carrinho.splice(index, 1);
+            atualizarCarrinho();
+        }
+
+        function atualizarPagamento(total) {
+            const forma = document.querySelector('select[name="forma_pagamento"]').value;
+            const parcelasContainer = document.getElementById('parcelas-container');
+            const trocoContainer = document.getElementById('troco-container');
+            const parcelasSelect = document.getElementById('parcelas');
+            parcelasContainer.style.display = 'none';
+            trocoContainer.style.display = 'none';
+            parcelasSelect.innerHTML = '';
+            if (forma === 'Cartão de Crédito') {
+                parcelasContainer.style.display = 'block';
+                const maxParcelas = total >= 150 ? 3 : 2;
+                for (let i = 1; i <= maxParcelas; i++) {
+                    const parcelaValor = (total / i).toFixed(2);
+                    const option = document.createElement('option');
+                    option.value = i;
+                    option.text = `${i}x de R$ ${parcelaValor}`;
+                    parcelasSelect.appendChild(option);
+                }
+            } else if (forma === 'À Vista') {
+                trocoContainer.style.display = 'block';
+                calcularTroco();
+            }
+        }
+
+        function calcularTroco() {
+            const valorPago = parseFloat(document.getElementById('valor-pago').value) || 0;
+            const total = parseFloat(document.getElementById('total').innerText);
+            const troco = Math.max(0, valorPago - total);
+            document.getElementById('troco').innerText = troco.toFixed(2);
+        }
+
+        function prepararEnvio() {
+            if (carrinho.length === 0) return alert("Adicione pelo menos um produto ao carrinho."), false;
+            const form = document.getElementById("form-venda");
+            form.querySelectorAll(".hidden-item").forEach(e => e.remove());
+            carrinho.forEach(item => {
+                ["produto", "quantidade"].forEach((campo, i) => {
+                    const input = document.createElement("input");
+                    input.type = "hidden";
+                    input.name = campo;
+                    input.value = i ? item.quantidade : item.codigo;
+                    input.classList.add("hidden-item");
+                    form.appendChild(input);
+                });
+            });
+            return true;
+        }
+    </script>
+</head>
+<body class="container py-4">
+    <h2>Registrar Venda - Carrinho de Vendas</h2>
+    <a href="/smart_market" class="btn btn-secondary mb-3">Voltar</a>
+    <a href="/logout" class="btn btn-danger mb-3">Sair</a>
+    <div class="card p-4 shadow">
+        <div class="row mb-3 align-items-end">
+            <div class="col-md-6">
+                <label>Produto:</label>
+                <select id="produto" class="form-select">
+                    {% for p in produtos %}
+                    <option value="{{ p.codigo }}" data-img="{{ url_for('static', filename='images/' + p.imagem_url) }}" data-estoque="{{ p.estoque }}">
+                        {{ p.nome }} - R$ {{ p.preco_venda }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label>Quantidade:</label>
+                <input type="number" id="quantidade" class="form-control" value="1" min="1">
+            </div>
+            <div class="col-md-4 text-center">
+                <label>Imagem:</label><br>
+                <img id="preview" src="{{ url_for('static', filename='images/' + produtos[0].imagem_url) }}" alt="Imagem do produto" class="produto-imagem mt-1">
+            </div>
+        </div>
+        <button type="button" class="btn btn-outline-primary mb-3" onclick="adicionarProduto()">Adicionar ao Carrinho</button>
+        <h4>Carrinho de Itens</h4>
+        <table class="table table-bordered tabela-carrinho text-center align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Imagem</th><th>Produto</th><th>Preço Unitário</th><th>Quantidade</th><th>Subtotal</th><th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="tabela-carrinho"></tbody>
+        </table>
+		
+        <form id="form-venda" method="post" onsubmit="return prepararEnvio()">
+		{% if current_user.nivel != 'cliente' %}
+            <div class="mb-3">
+                <label>Forma de Pagamento:</label>
+                <select name="forma_pagamento" class="form-select" required onchange="atualizarPagamento(parseFloat(document.getElementById('total').innerText))">
+                    <option>Cartão de Crédito</option>
+                    <option>Cartão de Débito</option>
+                    <option>PIX</option>
+                    <option>À Vista</option>
+                </select>
+            </div>
+            <div id="parcelas-container" class="mb-3" style="display:none;">
+                <label>Parcelamento:</label><select id="parcelas" class="form-select"></select>
+            </div>
+            <div id="troco-container" class="mb-3" style="display:none;">
+                <label>Valor pago pelo cliente:</label>
+                <input type="number" id="valor-pago" class="form-control" min="0" step="0.01" oninput="calcularTroco()">
+                <div class="mt-2"><strong>Troco: R$ <span id="troco">0.00</span></strong></div>
+            </div>
+			{% endif %}        
+            <div class="text-end total-geral mb-3">Total: R$ <span id="total">0.00</span></div>
+            <button type="submit" class="btn btn-success w-100">Finalizar Venda</button>			
+        </form>
+    </div>
+    <script>
+        document.getElementById("produto").addEventListener("change", function() {
+            const img = document.getElementById("preview");
+            const url = this.options[this.selectedIndex].getAttribute("data-img");
+            img.src = url;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Histórico de Vendas - {{ produto.nome if produto else 'Produto' }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <style>
+    body {
+      background-color: #f8f9fa;
+    }
+    .card {
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      border-radius: 12px;
+    }
+    .modal-content {
+      border-radius: 10px;
+    }
+    .table td, .table th {
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="container py-4">
+
+  <div class="card p-4 bg-white">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="mb-0 text-primary">Histórico de Vendas - {{ produto.nome }}</h3>
+      <a href="/mais_vendidos" class="btn btn-secondary mb-3">Voltar</a>
+    </div>
+
+    {% if not vendas %}
+      <div class="alert alert-info">Nenhuma venda encontrada para este produto.</div>
+    {% else %}
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+          <thead class="table-light text-center">
+            <tr>
+              <th>ID Venda</th>
+              <th>Data</th>
+              <th>Forma de Pagamento</th>
+              <th>Total (R$)</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody class="text-center">
+            {% for v in vendas %}
+            <tr>
+              <td>#{{ v.venda_id }}</td>
+              <td>{{ v.data.strftime('%d/%m/%Y %H:%M') if v.data else '' }}</td>
+              <td>{{ v.forma_pagamento }}</td>
+              <td>R$ {{ "%.2f"|format(v.total) }}</td>
+              <td>
+                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#detalhesModal{{ v.venda_id }}">
+                  Detalhes
+                </button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- 🔹 Modais fora da tabela para evitar "sujeira visual" -->
+  {% for v in vendas %}
+  <div class="modal fade" id="detalhesModal{{ v.venda_id }}" tabindex="-1" aria-labelledby="detalhesLabel{{ v.venda_id }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title" id="detalhesLabel{{ v.venda_id }}">Venda #{{ v.venda_id }} </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">		
+		  <p><strong>Nome:</strong> {{ v.usuario }}</p>		  
+          <p><strong>Data:</strong> {{ v.data.strftime('%d/%m/%Y %H:%M') if v.data else '' }}</p>
+          <p><strong>Forma de Pagamento:</strong> {{ v.forma_pagamento }}</p>
+          <p><strong>Total da Venda:</strong> R$ {{ "%.2f"|format(v.total) }}</p>
+
+          <hr>
+          <h6>Itens da Venda</h6>
+          <div class="table-responsive">
+            <table class="table table-striped table-bordered mt-2">
+              <thead class="table-light text-center">
+                <tr>
+                  <th>Código</th>
+                  <th>Produto</th>
+                  <th>Qtd</th>
+                  <th>Preço Unitário</th>
+                  <th>Total Item</th>
+                </tr>
+              </thead>
+              <tbody class="text-center">
+                {% for it in itens_map.get(v.venda_id, []) %}
+                <tr>
+                  <td>{{ it.produto_codigo }}</td>
+                  <td>{{ it.produto_nome }}</td>
+                  <td>{{ it.quantidade }}</td>
+                  <td>R$ {{ "%.2f"|format(it.preco_unitario) }}</td>
+                  <td>R$ {{ "%.2f"|format(it.preco_unitario * it.quantidade) }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+</body>
+</html>

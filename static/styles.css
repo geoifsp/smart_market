@@ -1,0 +1,111 @@
+/* Smart Market CSS unificado */
+:root {
+    --cor-principal: #3498db;
+    --cor-principal-hover: #2980b9;
+    --cor-secundaria: #2c3e50;
+    --cor-sucesso: #2ecc71;
+    --cor-aviso: #e67e22;
+    --cor-erro: #e74c3c;
+    --cor-fundo: #f7f9fb;
+}
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    /* background-color: var(--cor-fundo); */
+	background-color: #f7f9fa;
+    margin: 0;
+    padding: 20px;
+    color: var(--cor-secundaria);
+}
+h1, h2, h3 {
+    /* !--color: var(--cor-secundaria); */
+	color: #0d6efd;
+    text-align: center;
+    margin-top: 25px;
+    margin-bottom: 20px;
+}
+.button, .btn {
+    display: inline-block;
+    background-color: var(--cor-principal);
+    color: white !important;
+    padding: 10px 16px;
+    border-radius: 6px;
+    border: none;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background 0.3s ease;
+    cursor: pointer;
+}
+.button:hover, .btn:hover {
+    background-color: var(--cor-principal-hover);
+}
+.btn-danger { background-color: var(--cor-erro); }
+.btn-danger:hover { background-color: #c0392b; }
+.btn-secondary { background-color: #7f8c8d; }
+.btn-secondary:hover { background-color: #636e72; }
+form {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    margin: 20px auto;
+    max-width: 600px;
+}
+form label { font-weight: bold; }
+form input, form select, form textarea {
+    width: 100%;
+    padding: 8px;
+    margin: 6px 0 14px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+form button { width: 100%; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+	/* background: white; */
+    background-color: white;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 20px;
+}
+thead { background-color: var(--cor-secundaria); color: white; }
+th, td {
+    padding: 10px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+tr:nth-child(even) { background-color: #f2f2f2; }
+tr:hover { background-color: #eef6fb; }
+img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 5px;
+}
+.chart-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+.chart-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 30px;
+    justify-items: center;
+}
+@media (min-width: 768px) {
+    .chart-grid { grid-template-columns: 1fr 1fr; }
+}
+canvas {
+    width: 100% !important;
+    max-width: 700px;
+    height: auto !important;
+    margin: 15px auto;
+    display: block;
+}
+@media (max-width: 576px) {
+    body { padding: 10px; }
+    form { padding: 15px; }
+    h2, h3 { font-size: 1.2rem; }
+    table { font-size: 0.9rem; }
+}

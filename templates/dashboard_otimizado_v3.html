@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard Gerencial</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      padding: 20px;
+      background-color: #fdfdfd;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #333;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-weight: bold;
+      color: #2c3e50;
+    }
+
+    .btn {
+      margin: 5px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 25px;
+      justify-items: center;
+      margin-top: 20px;
+    }
+
+    .chart-card {
+      background: #fff;
+      border-radius: 15px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+      width: 100%;
+      max-width: 600px;
+      transition: transform 0.2s;
+    }
+
+    .chart-card:hover {
+      transform: scale(1.02);
+    }
+
+    canvas {
+      width: 100% !important;
+      height: 280px !important;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        margin: 0;
+      }
+      button, a, form {
+        display: none !important;
+      }
+      .dashboard-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .chart-card {
+        box-shadow: none;
+        padding: 10px;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h2>Dashboard de Vendas</h2>
+  <div class="text-center">
+    <a href="/smart_market" class="btn btn-secondary">Voltar</a>
+    <a href="/logout" class="btn btn-danger">Sair</a>
+    <button onclick="window.print()" class="btn btn-success">Imprimir Dashboard</button>
+  </div>
+
+  <form method="post" class="text-center mb-3">
+    <label>Data Início:</label>
+    <input type="date" name="data_inicio" required>
+    <label>Data Fim:</label>
+    <input type="date" name="data_fim" required>
+    <button type="submit" class="btn btn-primary">Filtrar</button>
+  </form>
+
+  <div class="dashboard-grid">
+    <div class="chart-card" style="grid-column: 1 / -1;">
+      <h5 class="text-center mb-3">Vendas por Dia (R$) - gráfico de barras</h5>
+      <canvas id="graficoDiaBarra"></canvas>
+    </div>
+	<div class="chart-card" style="grid-column: 1 / -1;">
+      <h5 class="text-center mb-3">Vendas por Dia (R$) - gráfico de linhas</h5>
+      <canvas id="graficoDiaLinha"></canvas>
+    </div>
+    <div class="chart-card" style="grid-column: 1 / -1;">
+      <h5 class="text-center mb-3">Forma de Pagamento(%) - gráfico de pizza</h5>
+      <canvas id="graficoPagamento"></canvas>
+    </div>
+    <div class="chart-card" style="grid-column: 1 / -1;">
+      <h5 class="text-center mb-3">Produtos Mais Vendidos (Qtde) - gráfico de barras</h5>
+      <canvas id="graficoMaisVendidos"></canvas>
+    </div>
+  </div>
+
+  <script>
+  Chart.register(ChartDataLabels);
+
+  function formatarDataBR(dataISO) {
+    const data = new Date(dataISO);
+    return data.toLocaleDateString('pt-BR');
+  }
+
+  const labelsDia = {{ vendas_dia | map(attribute='dia') | list | tojson }}.map(formatarDataBR);
+  const valoresDia = {{ vendas_dia | map(attribute='total') | list | tojson }};
+  const labelsPagamento = {{ por_pagamento | map(attribute='forma_pagamento') | list | tojson }};
+  const valoresPagamento = {{ por_pagamento | map(attribute='total') | list | tojson }};
+  const labelsProdutos = {{ mais_vendidos | map(attribute='nome') | list | tojson }};
+  const valoresProdutos = {{ mais_vendidos | map(attribute='qtd') | list | tojson }};
+
+ // Teste Vendas por Dia (gráfico de barras suave e clara)
+  new Chart(document.getElementById('graficoDiaBarra'), {
+    type: 'bar',
+    data: {
+      labels: labelsDia,
+      datasets: [{
+        label: 'Total (R$)',
+        data: valoresDia,
+		backgroundColor: '#e74c3c'
+      }]
+    },
+    options: {
+      indexAxis: 'x',
+      scales: {
+        x: { beginAtZero: true, grid: { color: '#eee' } },
+        y: { grid: { display: false } }
+      },
+      plugins: {
+        datalabels: {
+          color: '#000',
+          anchor: 'end',
+          align: 'center',
+          formatter: (value) => value
+        },
+        legend: { display: false }
+      },
+      responsive: true,
+      maintainAspectRatio: false
+    }
+  });
+
+
+  // Vendas por Dia (gráfico de linha suave e clara)
+  new Chart(document.getElementById('graficoDiaLinha'), {
+    type: 'line',
+    data: {
+      labels: labelsDia,
+      datasets: [{
+        label: 'Total (R$)',
+        data: valoresDia,
+        borderColor: '#3498db',
+        backgroundColor: 'rgba(52, 152, 219, 0.15)',
+        tension: 0.3,
+        fill: true,
+        pointRadius: 3
+      }]
+    },
+    options: {
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#eee' } },
+        x: { grid: { display: false } }
+      },
+      plugins: {
+        datalabels: { display: false },
+        legend: { display: false }
+      },
+      responsive: true,
+      maintainAspectRatio: false
+    }
+  });
+
+  // Forma de Pagamento (rosca minimalista)
+  new Chart(document.getElementById('graficoPagamento'), {
+    type: 'doughnut',
+    data: {
+      labels: labelsPagamento,
+      datasets: [{
+        data: valoresPagamento,
+        backgroundColor: ['#2ecc71', '#e67e22', '#9b59b6', '#f1c40f','#e74c3c'],
+        borderColor: '#fff',
+        borderWidth: 2
+      }]
+    },
+    options: {
+      cutout: '60%',
+      plugins: {
+        datalabels: {
+          color: '#fff',
+          formatter: (value, ctx) => {
+            const data = ctx.chart.data.datasets[0].data || [];
+            const total = data.reduce((s, n) => s + (Number(n) || 0), 0);
+            const pct = total === 0 ? '0%' : ((value / total) * 100).toFixed(1) + '%';
+            return pct;
+          }
+        },
+        legend: {
+          position: 'bottom',
+          labels: { boxWidth: 12, padding: 10, font: { size: 12 } }
+        }
+      },
+      responsive: true,
+      maintainAspectRatio: false
+    }
+  });
+
+  // Produtos Mais Vendidos (barras horizontais suaves)
+  new Chart(document.getElementById('graficoMaisVendidos'), {
+    type: 'bar',
+    data: {
+      labels: labelsProdutos,
+      datasets: [{
+        label: 'Quantidade Vendida',
+        data: valoresProdutos,
+        backgroundColor: '#e74c3c'
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      scales: {
+        x: { beginAtZero: true, grid: { color: '#eee' } },
+        y: { grid: { display: false } }
+      },
+      plugins: {
+        datalabels: {
+          color: '#000',
+          anchor: 'end',
+          align: 'left',
+          formatter: (value) => value
+        },
+        legend: { display: false }
+      },
+      responsive: true,
+      maintainAspectRatio: false
+    }
+  });
+  </script>
+</body>
+</html>

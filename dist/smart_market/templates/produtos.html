@@ -1,0 +1,51 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Produtos - Smart Market</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+</head>
+<body class="container py-4">
+    <h2 class="mb-2">Menu Principal</h2>
+    <h2 class="mb-4">Lista de Produtos</h2>
+    <p>Usuário: {{ current_user.id }} | Nível: {{ current_user.nivel }}</p>
+
+    <div class="mb-3">
+
+	{% if current_user.nivel == 'admin' %}
+	    <a href="/admin_usuarios" class="btn btn-dark">Admin Usuários</a>
+	{% endif %}
+
+        <a href="/vendas" class="btn btn-primary">Registrar Venda</a>
+        <a href="/relatorios" class="btn btn-info">Relatório de Vendas</a>
+        {% if current_user.nivel in ['admin', 'gerente'] %}
+            <a href="/admin_produtos" class="btn btn-secondary">Admin Produtos</a>
+            <a href="/dashboard" class="btn btn-warning">Dashboard</a>
+            <a href="/mais_vendidos" class="btn btn-success">Mais Vendidos</a>
+        {% endif %}
+        <a href="/logout" class="btn btn-danger">Sair</a>
+    </div>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Código</th>
+                <th>Nome</th>
+                <th>Preço</th>
+                <th>Estoque</th>
+                <th>Unidade</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in produtos %}
+            <tr>
+                <td>{{ p[0] }}</td>
+                <td>{{ p[1] }}</td>
+                <td>R$ {{ p[2] }}</td>
+                <td>{{ p[3] }}</td>
+                <td>{{ p[4] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
